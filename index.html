@@ -43,8 +43,6 @@
   </style>
 </head>
 <body class="bg-ok-bg text-slate-100 min-h-screen">
-  <div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-xs w-full"></div>
-
   <div class="min-h-screen grid lg:grid-cols-[1.15fr_1fr]">
     <section class="login-grid relative overflow-hidden border-b lg:border-b-0 lg:border-r border-ok-border">
       <div class="h-full flex flex-col justify-between gap-6 px-6 py-8 lg:px-14 lg:py-14">
@@ -125,8 +123,14 @@
   <script src="app.js"></script>
   <script>
     window.addEventListener('DOMContentLoaded', () => {
-      if (authSession) window.location.href = 'intra-op.html';
-      document.getElementById('login-apikey').value = authApiKey();
+      if (typeof window.authSession !== 'undefined' && window.authSession) {
+        window.location.href = 'intra-op.html';
+        return;
+      }
+      const apiKeyInput = document.getElementById('login-apikey');
+      if (apiKeyInput && typeof window.authApiKey === 'function') {
+        apiKeyInput.value = window.authApiKey();
+      }
     });
   </script>
 </body>
