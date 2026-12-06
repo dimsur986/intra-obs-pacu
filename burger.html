@@ -1,0 +1,146 @@
+<!-- TOAST & APP LOCK OVERLAY -->
+<div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+<div id="app-lock-overlay" class="no-print fixed inset-0 z-[200] hidden flex items-center justify-center bg-slate-950 p-4">
+  <div class="w-full max-w-xs space-y-4 text-center">
+    <div class="w-14 h-14 mx-auto rounded-2xl bg-teal-600 text-white flex items-center justify-center font-extrabold text-base shadow-lg">IO</div>
+    <div>
+      <div class="text-white font-bold text-sm">INTRA-OBS & PACU Terkunci</div>
+      <div class="text-slate-400 text-[11px] mt-0.5">Masukkan PIN untuk melanjutkan</div>
+    </div>
+    <form id="lock-pin-form" onsubmit="attemptUnlock(event)" class="space-y-2.5">
+      <input type="password" inputmode="numeric" id="lock-pin-input" maxlength="6" placeholder="••••••" class="w-full text-center tracking-[0.5em] text-lg font-mono font-bold px-3 py-2.5 rounded-xl bg-ok-elevated border border-slate-700 text-white">
+      <div id="lock-pin-error" class="text-rose-400 text-[11px] font-semibold min-h-[14px]"></div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold">Buka Kunci</button>
+    </form>
+  </div>
+</div>
+
+<!-- DESKTOP SIDEBAR -->
+<aside id="desktop-sidebar" class="no-print hidden md:flex flex-col justify-between w-64 shrink-0 bg-white dark:bg-ok-surface border-r border-slate-200 dark:border-slate-800 sticky top-0 h-screen z-30">
+  <div class="flex flex-col h-full overflow-y-auto">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-extrabold text-sm shrink-0">IO</div>
+      <div class="truncate">
+        <div class="font-bold text-sm tracking-tight leading-tight">INTRA-OBS & PACU</div>
+        <div class="text-[11px] font-medium text-teal-600 dark:text-teal-400">Anesthesia Workspace</div>
+      </div>
+    </div>
+
+    <!-- Timer & Kasus -->
+    <div class="p-3 border-b border-slate-200 dark:border-slate-800 space-y-2">
+      <div class="p-2.5 rounded-xl bg-slate-100/80 dark:bg-ok-elevated border border-slate-200/80 dark:border-slate-700/70">
+        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+          <span class="font-semibold uppercase">Durasi Anestesi</span>
+          <span id="desktop-timer-status" class="text-emerald-600 dark:text-emerald-400 font-semibold">Aktif</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span id="desktop-anes-timer" class="font-mono text-xl font-bold tabular-nums">00:00:00</span>
+          <button onclick="toggleAnesTimer()" id="desktop-timer-btn" class="px-2 py-1 text-[11px] font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700">Jeda</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button onclick="openCaseSwitcherModal()" class="px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Ganti Pasien</button>
+        <button onclick="openBarcodeModal()" class="px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Scan RM</button>
+      </div>
+      <a href="input-pasien.html?new=1" class="block text-center w-full px-2.5 py-2 rounded-lg text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white">+ Pasien Baru</a>
+    </div>
+
+    <!-- Navigasi Antar Halaman -->
+    <nav class="p-3 space-y-1 flex-1">
+      <div class="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Menu Halaman</div>
+      <a href="input-pasien.html" data-page="input-pasien" class="nav-link-desktop flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold">1. Input Pasien</a>
+      <a href="intra-op.html" data-page="intra-op" class="nav-link-desktop flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold">2. Intra-Op</a>
+      <a href="pacu.html" data-page="pacu" class="nav-link-desktop flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold">3. PACU (Pemulihan)</a>
+      <a href="log.html" data-page="log" class="nav-link-desktop flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold">
+        <span>4. Log & Audit</span>
+        <span id="desktop-log-badge" class="px-1.5 py-0.5 text-[11px] font-mono rounded-md bg-slate-200 dark:bg-slate-800">0</span>
+      </a>
+      <a href="laporan.html" data-page="laporan" class="nav-link-desktop flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold">5. Laporan & Master</a>
+
+      <div class="pt-3 mt-3 border-t border-slate-200 dark:border-slate-800 space-y-1">
+        <button onclick="openHandoverModal()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/40">🔄 Operan ID (Scan)</button>
+        <button onclick="openFirebaseConfigModal()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span>☁️ Firebase Sync</span>
+          <span id="sidebar-unit-badge" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">OK-01</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Footer Sidebar -->
+    <div class="p-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+      <button onclick="toggleDarkMode()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 dark:bg-ok-elevated text-xs font-semibold">
+        <span id="desktop-theme-text">🌙 Mode OK (Gelap)</span>
+      </button>
+      <button onclick="logoutAccount()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 dark:bg-ok-elevated text-xs font-semibold text-rose-600 dark:text-rose-400">
+        <span id="sidebar-user-email" class="truncate text-slate-500">-</span>
+        <span>Keluar</span>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- MOBILE SLIDE-OVER BURGER DRAWER -->
+<div id="nav-drawer-overlay" onclick="closeDrawer()" class="no-print fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden">
+  <div onclick="event.stopPropagation()" class="w-72 max-w-[85vw] h-full bg-white dark:bg-ok-surface border-r border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between overflow-y-auto">
+    <div class="space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-extrabold text-sm">IO</div>
+          <div>
+            <div class="font-bold text-sm">INTRA-OBS & PACU</div>
+            <div class="text-[11px] text-teal-600 dark:text-teal-400">Menu Navigasi</div>
+          </div>
+        </div>
+        <button onclick="closeDrawer()" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+      </div>
+
+      <div class="space-y-1">
+        <a href="input-pasien.html" data-page="input-pasien" class="nav-link-mobile block px-3 py-2.5 rounded-xl text-xs font-bold">1. Input Pasien & Sign-In</a>
+        <a href="intra-op.html" data-page="intra-op" class="nav-link-mobile block px-3 py-2.5 rounded-xl text-xs font-bold">2. Intra-Op Monitoring</a>
+        <a href="pacu.html" data-page="pacu" class="nav-link-mobile block px-3 py-2.5 rounded-xl text-xs font-bold">3. PACU (Pemulihan)</a>
+        <a href="log.html" data-page="log" class="nav-link-mobile block px-3 py-2.5 rounded-xl text-xs font-bold">4. Log & Audit</a>
+        <a href="laporan.html" data-page="laporan" class="nav-link-mobile block px-3 py-2.5 rounded-xl text-xs font-bold">5. Laporan & Master</a>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeDrawer(); openBarcodeModal()" class="p-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-300 text-xs font-bold text-left">📷 Scan RM</button>
+        <button onclick="closeDrawer(); openHandoverModal()" class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-xs font-bold text-left">🔄 Operan ID</button>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ganti Pasien Aktif</span>
+          <a href="input-pasien.html?new=1" class="text-xs font-bold text-teal-600">+ Baru</a>
+        </div>
+        <div id="drawer-cases-list" class="space-y-1.5"></div>
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+      <button onclick="closeDrawer(); toggleDarkMode()" class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-ok-elevated text-xs font-bold text-left">🌙 Ubah Mode OK</button>
+      <button onclick="closeDrawer(); logoutAccount()" class="w-full py-2 px-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 text-xs font-bold text-left">Keluar Akun</button>
+    </div>
+  </div>
+</div>
+
+<!-- GENERIC MODAL & QUICK SHEET -->
+<div id="bottom-sheet-overlay" onclick="closeQuickSheet()" class="no-print fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden flex items-end md:items-center justify-center">
+  <div onclick="event.stopPropagation()" class="w-full max-w-lg bg-white dark:bg-ok-surface rounded-t-3xl md:rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-2xl space-y-3">
+    <div class="flex items-center justify-between">
+      <h3 id="sheet-title" class="text-base font-extrabold">Input Cepat</h3>
+      <button onclick="closeQuickSheet()" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
+    </div>
+    <div id="sheet-body"></div>
+  </div>
+</div>
+
+<div id="modal-overlay" onclick="closeModal()" class="no-print fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+  <div onclick="event.stopPropagation()" class="w-full max-w-md bg-white dark:bg-ok-surface rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+      <h3 id="modal-title" class="text-sm font-extrabold">Dialog</h3>
+      <button onclick="closeModal()" class="p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>

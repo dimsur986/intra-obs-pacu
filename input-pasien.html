@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Input Pasien — INTRA-OBS & PACU</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { ok: { bg: '#06090f', surface: '#0d131f', elevated: '#141d2e', border: '#1e293b' } } } } }
+  </script>
+</head>
+<body data-page="input-pasien" class="bg-slate-50 text-slate-900 dark:bg-ok-bg dark:text-slate-100">
+  <div class="min-h-screen flex flex-col md:flex-row">
+    <div id="burger-mount"></div>
+
+    <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-10">
+      <!-- Top Header -->
+      <header class="bg-white dark:bg-ok-surface border-b border-slate-200 dark:border-slate-800 px-3 md:px-6 py-2.5 flex items-center justify-between gap-2 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button onclick="openDrawer()" aria-label="Buka Menu Burger" class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-ok-elevated">☰</button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm md:text-base truncate" id="hdr-patient-name">-</span>
+              <span id="hdr-asa-badge" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-300">ASA II</span>
+            </div>
+            <div class="text-[11px] text-slate-500 truncate"><span id="hdr-rm">RM: -</span> • <span id="hdr-proc">-</span> • <span id="hdr-nurse">-</span> (<span id="hdr-nurse-id"></span>)</div>
+          </div>
+        </div>
+        <button onclick="openNewPatientModal()" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-bold shrink-0">+ Pasien Baru</button>
+      </header>
+
+      <main class="max-w-5xl w-full mx-auto px-3 md:px-6 pt-4 space-y-4">
+        <!-- Identitas & WHO Sign-In -->
+        <section class="bg-white dark:bg-ok-surface rounded-2xl border border-slate-200 dark:border-slate-800 p-4 md:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div>
+              <h1 class="text-base font-bold">1. Identitas Pasien, Tim & WHO Sign-In</h1>
+              <p class="text-xs text-slate-500">Data otomatis tersimpan dan tersinkron ke halaman Intra-Op & Laporan.</p>
+            </div>
+            <a href="intra-op.html" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-bold">Lanjut ke Intra-Op →</a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Nama Lengkap Pasien</label>
+              <input type="text" id="inp-pt-name" oninput="syncPatientForm()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ok-elevated border border-slate-200 dark:border-slate-700 text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">No. Rekam Medis</label>
+                <input type="text" id="inp-pt-rm" oninput="syncPatientForm()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ok-elevated border border-slate-200 dark:border-slate-700 text-sm font-mono">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Umur / BB (kg)</label>
+                <div class="flex gap-1.5">
+                  <input type="text" id="inp-pt-age" placeholder="45 th" oninput="syncPatientForm()" class="w-1/2 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-ok-elevated border border-slate-200 dark:border-slate-700 text-sm">
+                  <input type="text" id="inp-pt-weight" placeholder="65" oninput="syncPatientForm()" class="w-1/2 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-ok-elevated border border-slate-200 dark:border-slate-700 text-sm font-mono">
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Status Fisik ASA</label>
+                <select id="inp-pt-asa" onchange="syncPatientForm()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ok-elevated border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                  <option>ASA I</option><option>ASA II</option><option>ASA III</option><option>ASA IV</option><option>ASA V</option>
+                  <option>ASA I E</option><option>ASA II E</option><option>ASA III E</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-rose-500 mb-1">Riwayat Alergi</label>
+                <input type="text" id="inp-pt-allergy" oninput="syncPatientForm()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ok-elevated border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Tindakan Pembedahan</label>
+              <input type="text" id="inp-pt-proc" oninput="syncPatientForm()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ok-elevated border border-slate-200 dark:border-slate-700 text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Dokter Sp.An</label>
+                <select id="inp-pt-span" onchange="syncPatientForm()" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-ok-elevated border border-slate-200 dark:border-slate-700 text-xs"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Operator</label>
+                <input type="text" id="inp-pt-surgeon" oninput="syncPatientForm()" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-ok-elevated border border-slate-200 dark:border-slate-700 text-xs">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Perawat Anestesi Aktif</label>
+              <div class="flex gap-1.5">
+                <select id="inp-pt-nurse" onchange="syncPatientForm()" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-ok-elevated border border-slate-200 dark:border-slate-700 text-sm"></select>
+                <button type="button" onclick="openHandoverModal()" class="px-3 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold">ID</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Verifikasi Sign-In Pra-Anestesi</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="signin-checklist-grid"></div>
+          </div>
+        </section>
+
+        <!-- Teknik Anestesi & Airway -->
+        <section class="bg-white dark:bg-ok-surface rounded-2xl border border-slate-200 dark:border-slate-800 p-4 md:p-5 space-y-4">
+          <h2 class="text-base font-bold border-b border-slate-100 dark:border-slate-800 pb-3">2. Teknik Anestesi, Airway & Akses Vaskular</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Jenis Teknik Anestesi</label>
+              <select id="inp-tech-type" onchange="syncTechForm()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ok-elevated border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+                <option>GA - ETT (General Anesthesia)</option>
+                <option>GA - LMA</option>
+                <option>GA - TIVA</option>
+                <option>Regional - Spinal (SAB)</option>
+                <option>Regional - Epidural</option>
+                <option>Combined Spinal-Epidural (CSE)</option>
+                <option>Blok Saraf Perifer (USG Guided)</option>
+                <option>MAC / Sedasi Dalam</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Alat Jalan Napas & Ukuran</label>
+              <input type="text" id="inp-tech-airway" oninput="syncTechForm()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ok-elevated border border-slate-200 dark:border-slate-700 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Mode Ventilasi & Gas</label>
+              <input type="text" id="inp-tech-vent" oninput="syncTechForm()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ok-elevated border border-slate-200 dark:border-slate-700 text-sm">
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-500">Akses Vaskular & Invasif</label>
+              <span id="tech-lines-count" class="text-[11px] text-slate-400"></span>
+            </div>
+            <div id="tech-lines-list" class="space-y-2"></div>
+            <button type="button" onclick="addTechLine()" class="mt-2 px-3 py-1.5 rounded-xl border border-dashed border-teal-500/60 text-teal-600 dark:text-teal-300 text-xs font-bold">+ Tambah Akses</button>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Posisi Pasien & Proteksi</label>
+            <input type="text" id="inp-tech-pos" oninput="syncTechForm()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ok-elevated border border-slate-200 dark:border-slate-700 text-sm">
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    initPage('input-pasien', () => {
+      populatePhaseForms();
+      if (new URLSearchParams(location.search).get('new') === '1') openNewPatientModal();
+    });
+  </script>
+</body>
+</html>

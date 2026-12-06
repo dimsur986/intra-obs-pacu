@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Log & Audit — INTRA-OBS & PACU</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { ok: { bg: '#06090f', surface: '#0d131f', elevated: '#141d2e', border: '#1e293b' } } } } }
+  </script>
+</head>
+<body data-page="log" class="bg-slate-50 text-slate-900 dark:bg-ok-bg dark:text-slate-100">
+  <div class="min-h-screen flex flex-col md:flex-row">
+    <div id="burger-mount"></div>
+
+    <div class="flex-1 flex flex-col min-w-0 pb-12">
+      <header class="bg-white dark:bg-ok-surface border-b border-slate-200 dark:border-slate-800 px-3 md:px-6 py-2.5 flex items-center justify-between gap-2 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button onclick="openDrawer()" aria-label="Menu Burger" class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-ok-elevated">☰</button>
+          <div class="min-w-0">
+            <div class="font-extrabold text-sm md:text-base truncate" id="hdr-patient-name">-</div>
+            <div class="text-[11px] text-slate-500 truncate"><span id="hdr-rm">RM: -</span> • <span id="hdr-proc">-</span> • <span id="hdr-nurse">-</span> (<span id="hdr-nurse-id"></span>)</div>
+          </div>
+        </div>
+        <button onclick="exportCaseCSV()" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-bold">Unduh CSV</button>
+      </header>
+
+      <main class="max-w-7xl w-full mx-auto px-3 md:px-6 pt-4 space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-white dark:bg-ok-surface rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5">
+            <div class="text-[11px] font-bold uppercase text-sky-500">Total Input Cairan</div>
+            <div id="audit-fluid-in" class="font-mono text-xl font-extrabold mt-1">0 mL</div>
+          </div>
+          <div class="bg-white dark:bg-ok-surface rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5">
+            <div class="text-[11px] font-bold uppercase text-rose-500">Perdarahan (EBL)</div>
+            <div id="audit-fluid-ebl" class="font-mono text-xl font-extrabold mt-1">0 mL</div>
+          </div>
+          <div class="bg-white dark:bg-ok-surface rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5">
+            <div class="text-[11px] font-bold uppercase text-amber-500">Urine Output</div>
+            <div id="audit-fluid-urine" class="font-mono text-xl font-extrabold mt-1">0 mL</div>
+          </div>
+          <div class="bg-white dark:bg-ok-surface rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5">
+            <div class="text-[11px] font-bold uppercase text-teal-500">Net Fluid Balance</div>
+            <div id="audit-fluid-net" class="font-mono text-xl font-extrabold mt-1">+0 mL</div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-ok-surface rounded-2xl border border-slate-200 dark:border-slate-800 p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto">
+            <button onclick="setLogFilter('all')" data-lfilter="all" class="log-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold">Semua</button>
+            <button onclick="setLogFilter('vital')" data-lfilter="vital" class="log-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold">Vital Sign</button>
+            <button onclick="setLogFilter('obat')" data-lfilter="obat" class="log-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold">Obat</button>
+            <button onclick="setLogFilter('cairan')" data-lfilter="cairan" class="log-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold">Cairan</button>
+            <button onclick="setLogFilter('kejadian')" data-lfilter="kejadian" class="log-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold">Kejadian</button>
+            <button onclick="setLogFilter('pacu')" data-lfilter="pacu" class="log-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold">PACU</button>
+            <button onclick="setLogFilter('operan')" data-lfilter="operan" class="log-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold">Operan ID</button>
+          </div>
+          <input type="text" id="log-search-input" oninput="renderAuditTimeline()" placeholder="Cari entri / nama perawat..." class="w-full sm:w-56 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-ok-elevated border border-slate-200 dark:border-slate-700 text-xs">
+        </div>
+
+        <div class="bg-white dark:bg-ok-surface rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <div id="audit-timeline-list" class="space-y-2.5"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>initPage('log', () => renderAuditTimeline());</script>
+</body>
+</html>
